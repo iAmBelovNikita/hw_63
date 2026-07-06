@@ -2,6 +2,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView
 
+from accounts.models import Follow
 from .forms import PostForm
 from .models import Post
 
@@ -13,7 +14,16 @@ class IndexView(ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        return Post.objects.select_related('author', 'author__profile')
+        if not self.request.user.is_authenticated:
+            return Post.objects.none()
+        following_ids = Follow.objects.filter(
+            follower=self.request.user
+        ).values_list('following_id', flat=True)
+        return (
+            Post.objects
+            .filter(author_id__in=following_ids)
+            .select_related('author', 'author__profile')
+        )
 
 
 class PostDetailView(DetailView):

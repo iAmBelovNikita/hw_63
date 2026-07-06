@@ -1,11 +1,14 @@
 from django.contrib.auth import login, get_user_model
-from django.db.models import Q
-from django.shortcuts import get_object_or_404
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import F, Q
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.views import View
 from django.views.generic import CreateView, ListView
 
 from insta_app.models import Post
 from .forms import RegisterForm
+from .models import Follow, Profile
 
 
 class RegisterView(CreateView):
@@ -61,4 +64,44 @@ class UserDetailView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['profile_user'] = self.profile_user
+        context['is_own_profile'] = self.request.user == self.profile_user
+        context['is_following'] = (
+            self.request.user.is_authenticated
+            and Follow.objects.filter(
+                follower=self.request.user, following=self.profile_user
+            ).exists()
+        )
         return context
+
+
+class FollowView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        target = get_object_or_404(get_user_model(), pk=pk)
+        if target != request.user:
+            _, created = Follow.objects.get_or_create(
+                follower=request.user, following=target
+            )
+            if created:
+                Profile.objects.filter(user=request.user).update(
+                    following_count=F('following_count') + 1
+                )
+                Profile.objects.filter(user=target).update(
+                    followers_count=F('followers_count') + 1
+                )
+        return redirect('user_detail', pk=pk)
+
+
+class UnfollowView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        target = get_object_or_404(get_user_model(), pk=pk)
+        deleted, _ = Follow.objects.filter(
+            follower=request.user, following=target
+        ).delete()
+        if deleted:
+            Profile.objects.filter(user=request.user).update(
+                following_count=F('following_count') - 1
+            )
+            Profile.objects.filter(user=target).update(
+                followers_count=F('followers_count') - 1
+            )
+        return redirect('user_detail', pk=pk)

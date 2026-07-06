@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
 
-from .models import Profile
+from .models import Profile, Follow
 
 
 class ProfileInline(admin.StackedInline):
@@ -13,6 +13,11 @@ class ProfileInline(admin.StackedInline):
 
 class UserWithProfileAdmin(UserAdmin):
     inlines = [ProfileInline]
+
+
+@admin.register(Follow)
+class FollowAdmin(admin.ModelAdmin):
+    list_display = ['id', 'follower', 'following', 'created_at']
 
 
 User = get_user_model()

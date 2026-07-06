@@ -21,18 +21,25 @@
                 <a href="{% url 'post_create' %}" class="btn btn-primary btn-sm ms-auto">New post</a>
             </div>
         </div>
+
+        {% if posts %}
+            {% include 'partials/post_list.html' %}
+            {% if is_paginated %}
+                {% include 'partials/pagination.html' %}
+            {% endif %}
+        {% else %}
+            <div class="text-center text-muted py-5 mx-auto" style="max-width: 480px;">
+                <p class="mb-1">Your feed is empty.</p>
+                <p class="mb-3">Follow people to see their posts here.</p>
+                <a href="{% url 'user_search' %}" class="btn btn-primary btn-sm">Find people</a>
+            </div>
+        {% endif %}
     {% else %}
-        <div class="text-center py-4 mb-3">
+        <div class="text-center py-5">
             <h1 class="display-6 fst-italic fw-bold mb-2">Instagram</h1>
-            <p class="text-muted mb-3">Log in to share your own photos.</p>
+            <p class="text-muted mb-3">Log in to see posts from people you follow.</p>
             <a href="{% url 'register' %}" class="btn btn-primary me-2">Sign up</a>
             <a href="{% url 'login' %}" class="btn btn-outline-secondary">Log in</a>
         </div>
-    {% endif %}
-
-    {% include 'partials/post_list.html' %}
-
-    {% if is_paginated %}
-        {% include 'partials/pagination.html' %}
     {% endif %}
 {% endblock %}
