@@ -68,3 +68,40 @@ class RegisterForm(BootstrapMixin, forms.ModelForm):
     class Meta:
         model = get_user_model()
         fields = ['username', 'email']
+
+
+class ProfileEditForm(BootstrapMixin, forms.ModelForm):
+    username = forms.CharField(label='Username', max_length=150)
+    email = forms.EmailField(label='Email')
+
+    field_order = ['username', 'email', 'avatar', 'name', 'bio', 'phone', 'gender']
+
+    class Meta:
+        model = Profile
+        fields = ['avatar', 'name', 'bio', 'phone', 'gender']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['avatar'].required = False
+        if self.instance and self.instance.pk:
+            self.fields['username'].initial = self.instance.user.username
+            self.fields['email'].initial = self.instance.user.email
+
+    def clean_username(self):
+        username = self.cleaned_data['username']
+        qs = get_user_model().objects.filter(username__iexact=username)
+        if self.instance and self.instance.pk:
+            qs = qs.exclude(pk=self.instance.user_id)
+        if qs.exists():
+            raise forms.ValidationError('This username is already taken')
+        return username
+
+    def save(self, commit=True):
+        profile = super().save(commit=False)
+        user = profile.user
+        user.username = self.cleaned_data['username']
+        user.email = self.cleaned_data['email']
+        if commit:
+            user.save()
+            profile.save()
+        return profile

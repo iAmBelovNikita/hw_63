@@ -23,7 +23,9 @@
                     <p class="mb-0">{{ profile_user.profile.bio }}</p>
                 {% endif %}
             </div>
-            {% if user.is_authenticated and not is_own_profile %}
+            {% if user.is_authenticated and is_own_profile %}
+                <a href="{% url 'profile_edit' %}" class="btn btn-outline-secondary">Edit profile</a>
+            {% elif user.is_authenticated and not is_own_profile %}
                 {% if is_following %}
                     <form method="post" action="{% url 'unfollow' profile_user.pk %}">
                         {% csrf_token %}

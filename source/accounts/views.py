@@ -2,12 +2,12 @@ from django.contrib.auth import login, get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import CreateView, ListView
+from django.views.generic import CreateView, ListView, UpdateView
 
 from insta_app.models import Post
-from .forms import RegisterForm
+from .forms import RegisterForm, ProfileEditForm
 from .models import Follow, Profile
 
 
@@ -105,3 +105,14 @@ class UnfollowView(LoginRequiredMixin, View):
                 followers_count=F('followers_count') - 1
             )
         return redirect('user_detail', pk=pk)
+
+
+class ProfileEditView(LoginRequiredMixin, UpdateView):
+    form_class = ProfileEditForm
+    template_name = 'accounts/profile_edit.html'
+
+    def get_object(self, queryset=None):
+        return self.request.user.profile
+
+    def get_success_url(self):
+        return reverse('user_detail', kwargs={'pk': self.request.user.pk})
