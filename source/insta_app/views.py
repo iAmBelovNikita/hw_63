@@ -1,6 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, ListView
+from django.views.generic import CreateView, DetailView, ListView
 
 from .forms import PostForm
 from .models import Post
@@ -11,6 +11,15 @@ class IndexView(ListView):
     template_name = 'insta_app/index.html'
     context_object_name = 'posts'
     paginate_by = 10
+
+    def get_queryset(self):
+        return Post.objects.select_related('author', 'author__profile')
+
+
+class PostDetailView(DetailView):
+    model = Post
+    template_name = 'insta_app/post_detail.html'
+    context_object_name = 'post'
 
     def get_queryset(self):
         return Post.objects.select_related('author', 'author__profile')
