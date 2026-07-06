@@ -18,9 +18,26 @@
             <img src="{{ post.image.url }}" class="w-100 h-100 object-fit-cover" alt="post image">
         </div>
         <div class="card-body">
-            <div class="d-flex gap-3 mb-2 small text-muted">
-                <span><strong>{{ post.likes_count }}</strong> likes</span>
-                <span><strong>{{ post.comments_count }}</strong> comments</span>
+            <div class="d-flex align-items-center gap-3 mb-2">
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'post_like' post.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link p-0 border-0 lh-1"
+                                title="{% if is_liked %}Unlike{% else %}Like{% endif %}">
+                            {% if is_liked %}
+                                <i class="bi bi-heart-fill text-danger fs-4"></i>
+                            {% else %}
+                                <i class="bi bi-heart text-body fs-4"></i>
+                            {% endif %}
+                        </button>
+                    </form>
+                {% else %}
+                    <i class="bi bi-heart fs-4"></i>
+                {% endif %}
+                <span class="text-muted small"><strong>{{ post.likes_count }}</strong> likes</span>
+
+                <i class="bi bi-chat fs-4 ms-2"></i>
+                <span class="text-muted small"><strong>{{ post.comments_count }}</strong> comments</span>
             </div>
             {% if post.description %}
                 <p class="mb-0">

@@ -1,10 +1,13 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import F
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.views import View
 from django.views.generic import CreateView, DetailView, ListView
 
 from accounts.models import Follow
 from .forms import PostForm
-from .models import Post
+from .models import Post, Like
 
 
 class IndexView(ListView):
@@ -33,6 +36,26 @@ class PostDetailView(DetailView):
 
     def get_queryset(self):
         return Post.objects.select_related('author', 'author__profile')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_liked'] = (
+            self.request.user.is_authenticated
+            and Like.objects.filter(user=self.request.user, post=self.object).exists()
+        )
+        return context
+
+
+class PostLikeView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+        like, created = Like.objects.get_or_create(user=request.user, post=post)
+        if created:
+            Post.objects.filter(pk=post.pk).update(likes_count=F('likes_count') + 1)
+        else:
+            like.delete()
+            Post.objects.filter(pk=post.pk).update(likes_count=F('likes_count') - 1)
+        return redirect('post_detail', pk=pk)
 
 
 class PostCreateView(LoginRequiredMixin, CreateView):

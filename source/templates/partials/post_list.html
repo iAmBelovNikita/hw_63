@@ -14,9 +14,9 @@
             <img src="{{ post.image.url }}" class="w-100 h-100 object-fit-cover" alt="post image">
         </a>
         <div class="card-body">
-            <div class="d-flex gap-3 mb-2 small text-muted">
-                <span><strong>{{ post.likes_count }}</strong> likes</span>
-                <span><strong>{{ post.comments_count }}</strong> comments</span>
+            <div class="d-flex align-items-center gap-3 mb-2 small text-muted">
+                <span><i class="bi bi-heart"></i> {{ post.likes_count }}</span>
+                <span><i class="bi bi-chat"></i> {{ post.comments_count }}</span>
             </div>
             {% if post.description %}
                 <p class="mb-0">
