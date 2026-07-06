@@ -45,3 +45,25 @@ class Like(models.Model):
     class Meta:
         db_table = 'like'
         unique_together = ('user', 'post')
+
+
+class Comment(models.Model):
+    post = models.ForeignKey(
+        Post,
+        related_name='comments',
+        on_delete=models.CASCADE,
+    )
+    author = models.ForeignKey(
+        get_user_model(),
+        related_name='comments',
+        on_delete=models.CASCADE,
+    )
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'Comment {self.pk} on post {self.post_id}'
+
+    class Meta:
+        db_table = 'comment'
+        ordering = ['created_at']
