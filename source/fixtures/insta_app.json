@@ -1,0 +1,159 @@
+[
+{
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+        "password": "pbkdf2_sha256$1200000$t46dzxE2AzLUUD29tcIgXD$U4iebJ3HMIHZ0sSgDCl2laovnwAHt4UrIYBbYpvkAhI=",
+        "last_login": "2026-07-06T09:05:20.263Z",
+        "is_superuser": false,
+        "username": "Test",
+        "first_name": "",
+        "last_name": "",
+        "email": "tester@gmail.com",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2026-07-06T07:56:27.554Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+        "password": "pbkdf2_sha256$1200000$LddVQZRYeacJAOSAUDBwHq$IfW/786PY9HOkCAU6vU6sMnVhD0O4jcwEz4H1v+Lxj4=",
+        "last_login": "2026-07-06T09:45:40.182Z",
+        "is_superuser": false,
+        "username": "Nikita",
+        "first_name": "",
+        "last_name": "",
+        "email": "iambelovnikita@gmail.com",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2026-07-06T08:33:29.612Z",
+        "groups": [],
+        "user_permissions": []
+    }
+},
+{
+    "model": "accounts.profile",
+    "pk": 1,
+    "fields": {
+        "user": 1,
+        "avatar": "user_pics/wallhaven-qr2wd5_S7ZlhaQ.png",
+        "name": "Alla Skripnikova",
+        "bio": "",
+        "phone": "",
+        "gender": "",
+        "posts_count": 2,
+        "followers_count": 1,
+        "following_count": 0
+    }
+},
+{
+    "model": "accounts.profile",
+    "pk": 2,
+    "fields": {
+        "user": 2,
+        "avatar": "user_pics/wallhaven-qrzroq.jpg",
+        "name": "Snake",
+        "bio": "Hello my dirty friends",
+        "phone": "+996 558 214 748",
+        "gender": "male",
+        "posts_count": 1,
+        "followers_count": 0,
+        "following_count": 1
+    }
+},
+{
+    "model": "accounts.follow",
+    "pk": 2,
+    "fields": {
+        "follower": 2,
+        "following": 1,
+        "created_at": "2026-07-06T08:48:55.506Z"
+    }
+},
+{
+    "model": "insta_app.post",
+    "pk": 1,
+    "fields": {
+        "author": 1,
+        "image": "post_pics/wallhaven-2y2g1y.png",
+        "description": "gfdgd",
+        "likes_count": 1,
+        "comments_count": 0,
+        "created_at": "2026-07-06T07:56:49.951Z"
+    }
+},
+{
+    "model": "insta_app.post",
+    "pk": 2,
+    "fields": {
+        "author": 1,
+        "image": "post_pics/wallhaven-6ll7dx.png",
+        "description": "gfdgfd",
+        "likes_count": 2,
+        "comments_count": 1,
+        "created_at": "2026-07-06T08:04:29.354Z"
+    }
+},
+{
+    "model": "insta_app.post",
+    "pk": 3,
+    "fields": {
+        "author": 2,
+        "image": "post_pics/wallhaven-zp8kgv_upscayl_2x_digital-art-4x.png",
+        "description": "beautiful",
+        "likes_count": 1,
+        "comments_count": 0,
+        "created_at": "2026-07-06T08:33:42.626Z"
+    }
+},
+{
+    "model": "insta_app.like",
+    "pk": 1,
+    "fields": {
+        "user": 2,
+        "post": 2,
+        "created_at": "2026-07-06T09:04:47.364Z"
+    }
+},
+{
+    "model": "insta_app.like",
+    "pk": 2,
+    "fields": {
+        "user": 2,
+        "post": 1,
+        "created_at": "2026-07-06T09:05:00.029Z"
+    }
+},
+{
+    "model": "insta_app.like",
+    "pk": 3,
+    "fields": {
+        "user": 2,
+        "post": 3,
+        "created_at": "2026-07-06T09:05:07.534Z"
+    }
+},
+{
+    "model": "insta_app.like",
+    "pk": 4,
+    "fields": {
+        "user": 1,
+        "post": 2,
+        "created_at": "2026-07-06T09:05:31.526Z"
+    }
+},
+{
+    "model": "insta_app.comment",
+    "pk": 2,
+    "fields": {
+        "post": 2,
+        "author": 2,
+        "content": "Hehehe",
+        "created_at": "2026-07-06T09:51:58.720Z"
+    }
+}
+]
