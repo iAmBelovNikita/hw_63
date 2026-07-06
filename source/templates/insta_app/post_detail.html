@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Post by {{ post.author.username }}{% endblock %}
+
+{% block content %}
+    <div class="card shadow-sm mb-3 mx-auto" style="max-width: 560px;">
+        <div class="card-header bg-white d-flex align-items-center gap-2">
+            {% if post.author.profile.avatar %}
+                <img src="{{ post.author.profile.avatar.url }}" width="36" height="36"
+                     class="rounded-circle object-fit-cover" alt="avatar">
+            {% endif %}
+            <a href="{% url 'user_detail' post.author.pk %}" class="fw-semibold text-decoration-none text-body">
+                {{ post.author.username }}
+            </a>
+            <span class="text-muted small ms-auto">{{ post.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+        <div class="ratio ratio-1x1 bg-light">
+            <img src="{{ post.image.url }}" class="w-100 h-100 object-fit-cover" alt="post image">
+        </div>
+        <div class="card-body">
+            <div class="d-flex gap-3 mb-2 small text-muted">
+                <span><strong>{{ post.likes_count }}</strong> likes</span>
+                <span><strong>{{ post.comments_count }}</strong> comments</span>
+            </div>
+            {% if post.description %}
+                <p class="mb-0">
+                    <span class="fw-semibold">{{ post.author.username }}</span>
+                    {{ post.description }}
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="text-center">
+        <a href="{% url 'user_detail' post.author.pk %}" class="btn btn-link">&larr; Back to profile</a>
+    </div>
+{% endblock %}

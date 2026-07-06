@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }}{% endblock %}
+
+{% block content %}
+    <div class="card shadow-sm mb-4 mx-auto" style="max-width: 640px;">
+        <div class="card-body d-flex align-items-center gap-4">
+            {% if profile_user.profile.avatar %}
+                <img src="{{ profile_user.profile.avatar.url }}" width="120" height="120"
+                     class="rounded-circle object-fit-cover" alt="avatar">
+            {% endif %}
+            <div>
+                <h1 class="h4 mb-1">{{ profile_user.username }}</h1>
+                {% if profile_user.profile.name %}
+                    <div class="mb-1">{{ profile_user.profile.name }}</div>
+                {% endif %}
+                <div class="d-flex gap-3 small text-muted mb-2">
+                    <span><strong>{{ profile_user.profile.posts_count }}</strong> posts</span>
+                    <span><strong>{{ profile_user.profile.followers_count }}</strong> followers</span>
+                    <span><strong>{{ profile_user.profile.following_count }}</strong> following</span>
+                </div>
+                {% if profile_user.profile.bio %}
+                    <p class="mb-0">{{ profile_user.profile.bio }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="mx-auto" style="max-width: 640px;">
+        <h2 class="h6 text-muted mb-2">Publications</h2>
+        <div class="row g-1">
+            {% for post in posts %}
+                <div class="col-4">
+                    <a href="{% url 'post_detail' post.pk %}" class="d-block ratio ratio-1x1 bg-light">
+                        <img src="{{ post.image.url }}" class="w-100 h-100 object-fit-cover" alt="post">
+                    </a>
+                </div>
+            {% empty %}
+                <p class="text-muted">No publications yet</p>
+            {% endfor %}
+        </div>
+
+        {% if is_paginated %}
+            {% include 'partials/pagination.html' %}
+        {% endif %}
+    </div>
+{% endblock %}

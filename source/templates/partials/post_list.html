@@ -5,12 +5,14 @@
                 <img src="{{ post.author.profile.avatar.url }}" width="32" height="32"
                      class="rounded-circle object-fit-cover" alt="avatar">
             {% endif %}
-            <span class="fw-semibold">{{ post.author.username }}</span>
+            <a href="{% url 'user_detail' post.author.pk %}" class="fw-semibold text-decoration-none text-body">
+                {{ post.author.username }}
+            </a>
             <span class="text-muted small ms-auto">{{ post.created_at|date:"d.m.Y H:i" }}</span>
         </div>
-        <div class="ratio ratio-1x1 bg-light">
+        <a href="{% url 'post_detail' post.pk %}" class="d-block ratio ratio-1x1 bg-light">
             <img src="{{ post.image.url }}" class="w-100 h-100 object-fit-cover" alt="post image">
-        </div>
+        </a>
         <div class="card-body">
             <div class="d-flex gap-3 mb-2 small text-muted">
                 <span><strong>{{ post.likes_count }}</strong> likes</span>
@@ -24,6 +26,4 @@
             {% endif %}
         </div>
     </div>
-{% empty %}
-    <div class="text-center text-muted py-5">No posts yet</div>
 {% endfor %}
