@@ -24,3 +24,24 @@ class Post(models.Model):
     class Meta:
         db_table = 'post'
         ordering = ['-created_at']
+
+
+class Like(models.Model):
+    user = models.ForeignKey(
+        get_user_model(),
+        related_name='likes',
+        on_delete=models.CASCADE,
+    )
+    post = models.ForeignKey(
+        Post,
+        related_name='likes',
+        on_delete=models.CASCADE,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.user.username} likes post {self.post_id}'
+
+    class Meta:
+        db_table = 'like'
+        unique_together = ('user', 'post')
