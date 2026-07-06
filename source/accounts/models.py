@@ -28,3 +28,24 @@ class Profile(models.Model):
 
     class Meta:
         db_table = 'profile'
+
+
+class Follow(models.Model):
+    follower = models.ForeignKey(
+        get_user_model(),
+        related_name='following',
+        on_delete=models.CASCADE,
+    )
+    following = models.ForeignKey(
+        get_user_model(),
+        related_name='followers',
+        on_delete=models.CASCADE,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.follower.username} -> {self.following.username}'
+
+    class Meta:
+        db_table = 'follow'
+        unique_together = ('follower', 'following')
