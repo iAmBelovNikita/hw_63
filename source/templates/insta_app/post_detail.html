@@ -58,12 +58,18 @@
                         <img src="{{ comment.author.profile.avatar.url }}" width="32" height="32"
                              class="rounded-circle object-fit-cover" alt="avatar">
                     {% endif %}
-                    <div>
+                    <div class="flex-grow-1">
                         <a href="{% url 'user_detail' comment.author.pk %}"
                            class="fw-semibold text-decoration-none text-body">{{ comment.author.username }}</a>
                         <span>{{ comment.content }}</span>
                         <div class="text-muted small">{{ comment.created_at|date:"d.m.Y H:i" }}</div>
                     </div>
+                    {% if user == comment.author %}
+                        <a href="{% url 'comment_delete' comment.pk %}"
+                           class="text-muted" title="Delete comment">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    {% endif %}
                 </div>
             {% empty %}
                 <p class="text-muted mb-3">No comments yet</p>

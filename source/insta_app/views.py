@@ -1,13 +1,13 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import CreateView, DetailView, ListView
+from django.views.generic import CreateView, DeleteView, DetailView, ListView
 
 from accounts.models import Follow
 from .forms import PostForm, CommentForm
-from .models import Post, Like
+from .models import Post, Like, Comment
 
 
 class IndexView(ListView):
@@ -102,3 +102,23 @@ class PostCreateView(LoginRequiredMixin, CreateView):
         profile.posts_count += 1
         profile.save(update_fields=['posts_count'])
         return response
+
+
+class CommentDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+    model = Comment
+    template_name = 'insta_app/comment_confirm_delete.html'
+    context_object_name = 'comment'
+
+    def test_func(self):
+        return self.get_object().author == self.request.user
+
+    def form_valid(self, form):
+        post_id = self.object.post_id
+        response = super().form_valid(form)
+        Post.objects.filter(pk=post_id).update(
+            comments_count=F('comments_count') - 1
+        )
+        return response
+
+    def get_success_url(self):
+        return reverse('post_detail', kwargs={'pk': self.object.post_id})
