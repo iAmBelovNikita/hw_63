@@ -48,6 +48,39 @@
         </div>
     </div>
 
+    <div class="card shadow-sm mb-3 mx-auto" style="max-width: 560px;">
+        <div class="card-body">
+            <h2 class="h6 mb-3">Comments</h2>
+
+            {% for comment in post.comments.all %}
+                <div class="d-flex align-items-start gap-2 mb-3">
+                    {% if comment.author.profile.avatar %}
+                        <img src="{{ comment.author.profile.avatar.url }}" width="32" height="32"
+                             class="rounded-circle object-fit-cover" alt="avatar">
+                    {% endif %}
+                    <div>
+                        <a href="{% url 'user_detail' comment.author.pk %}"
+                           class="fw-semibold text-decoration-none text-body">{{ comment.author.username }}</a>
+                        <span>{{ comment.content }}</span>
+                        <div class="text-muted small">{{ comment.created_at|date:"d.m.Y H:i" }}</div>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted mb-3">No comments yet</p>
+            {% endfor %}
+
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'comment_create' post.pk %}">
+                    {% csrf_token %}
+                    {% include 'partials/form_fields.html' %}
+                    <button type="submit" class="btn btn-primary btn-sm">Post comment</button>
+                </form>
+            {% else %}
+                <p class="mb-0"><a href="{% url 'login' %}">Log in</a> to leave a comment.</p>
+            {% endif %}
+        </div>
+    </div>
+
     <div class="text-center">
         <a href="{% url 'user_detail' post.author.pk %}" class="btn btn-link">&larr; Back to profile</a>
     </div>
