@@ -1,0 +1,29 @@
+{% for post in posts %}
+    <div class="card shadow-sm mb-4 mx-auto" style="max-width: 480px;">
+        <div class="card-header bg-white d-flex align-items-center gap-2">
+            {% if post.author.profile.avatar %}
+                <img src="{{ post.author.profile.avatar.url }}" width="32" height="32"
+                     class="rounded-circle object-fit-cover" alt="avatar">
+            {% endif %}
+            <span class="fw-semibold">{{ post.author.username }}</span>
+            <span class="text-muted small ms-auto">{{ post.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+        <div class="ratio ratio-1x1 bg-light">
+            <img src="{{ post.image.url }}" class="w-100 h-100 object-fit-cover" alt="post image">
+        </div>
+        <div class="card-body">
+            <div class="d-flex gap-3 mb-2 small text-muted">
+                <span><strong>{{ post.likes_count }}</strong> likes</span>
+                <span><strong>{{ post.comments_count }}</strong> comments</span>
+            </div>
+            {% if post.description %}
+                <p class="mb-0">
+                    <span class="fw-semibold">{{ post.author.username }}</span>
+                    {{ post.description }}
+                </p>
+            {% endif %}
+        </div>
+    </div>
+{% empty %}
+    <div class="text-center text-muted py-5">No posts yet</div>
+{% endfor %}

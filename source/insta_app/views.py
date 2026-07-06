@@ -1,5 +1,31 @@
-from django.views.generic import TemplateView
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, ListView
+
+from .forms import PostForm
+from .models import Post
 
 
-class IndexView(TemplateView):
+class IndexView(ListView):
+    model = Post
     template_name = 'insta_app/index.html'
+    context_object_name = 'posts'
+    paginate_by = 10
+
+    def get_queryset(self):
+        return Post.objects.select_related('author', 'author__profile')
+
+
+class PostCreateView(LoginRequiredMixin, CreateView):
+    model = Post
+    form_class = PostForm
+    template_name = 'insta_app/post_form.html'
+    success_url = reverse_lazy('index')
+
+    def form_valid(self, form):
+        form.instance.author = self.request.user
+        response = super().form_valid(form)
+        profile = self.request.user.profile
+        profile.posts_count += 1
+        profile.save(update_fields=['posts_count'])
+        return response

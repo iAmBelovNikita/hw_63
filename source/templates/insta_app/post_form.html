@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}New post{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h1 class="h3 mb-3">New post</h1>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% include 'partials/form_fields.html' %}
+                <button type="submit" class="btn btn-primary">Share</button>
+                <a href="{% url 'index' %}" class="btn btn-outline-secondary">Back</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}
