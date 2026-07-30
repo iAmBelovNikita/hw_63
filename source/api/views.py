@@ -6,8 +6,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api.permissions import IsAuthorOrReadOnly
-from api.serializers import PostSerializer
-from insta_app.models import Like, Post
+from api.serializers import CommentSerializer, PostSerializer
+from insta_app.models import Comment, Like, Post
 
 
 class PostViewSet(viewsets.ModelViewSet):
@@ -40,3 +40,29 @@ class LikeView(APIView):
             Post.objects.filter(pk=post.pk).update(likes_count=F('likes_count') - 1)
         post.refresh_from_db(fields=['likes_count'])
         return Response({'liked': False, 'likes_count': post.likes_count})
+
+
+class CommentViewSet(viewsets.ModelViewSet):
+    queryset = Comment.objects.all()
+    serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly, IsAuthorOrReadOnly]
+
+    def get_queryset(self):
+        queryset = Comment.objects.all()
+        post_id = self.request.query_params.get('post')
+        if post_id:
+            queryset = queryset.filter(post_id=post_id)
+        return queryset
+
+    def perform_create(self, serializer):
+        comment = serializer.save(author=self.request.user)
+        Post.objects.filter(pk=comment.post_id).update(
+            comments_count=F('comments_count') + 1
+        )
+
+    def perform_destroy(self, instance):
+        post_id = instance.post_id
+        instance.delete()
+        Post.objects.filter(pk=post_id).update(
+            comments_count=F('comments_count') - 1
+        )
