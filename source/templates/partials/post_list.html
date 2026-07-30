@@ -15,7 +15,16 @@
         </a>
         <div class="card-body">
             <div class="d-flex align-items-center gap-3 mb-2 small text-muted">
-                <span><i class="bi bi-heart"></i> {{ post.likes_count }}</span>
+                <span class="like-wrapper d-inline-flex align-items-center gap-1">
+                    <button type="button" class="btn btn-link p-0 border-0 lh-1 text-muted"
+                            data-url="{% url 'post_like_api' post.pk %}"
+                            data-liked="{% if post.is_liked %}true{% else %}false{% endif %}"
+                            onclick="toggleLike(event, this)"
+                            title="Toggle like">
+                        <i class="bi {% if post.is_liked %}bi-heart-fill text-danger{% else %}bi-heart{% endif %}"></i>
+                    </button>
+                    <span class="like-count">{{ post.likes_count }}</span>
+                </span>
                 <span><i class="bi bi-chat"></i> {{ post.comments_count }}</span>
             </div>
             {% if post.description %}

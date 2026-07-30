@@ -1,8 +1,7 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.db.models import F
-from django.shortcuts import get_object_or_404, redirect
+from django.db.models import Exists, F, OuterRef
+from django.shortcuts import get_object_or_404
 from django.urls import reverse, reverse_lazy
-from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView
 
 from accounts.models import Follow
@@ -26,6 +25,13 @@ class IndexView(ListView):
             Post.objects
             .filter(author_id__in=following_ids)
             .select_related('author', 'author__profile')
+            .annotate(
+                is_liked=Exists(
+                    Like.objects.filter(
+                        user=self.request.user, post=OuterRef('pk')
+                    )
+                )
+            )
         )
 
 
@@ -45,18 +51,6 @@ class PostDetailView(DetailView):
         )
         context.setdefault('form', CommentForm())
         return context
-
-
-class PostLikeView(LoginRequiredMixin, View):
-    def post(self, request, pk):
-        post = get_object_or_404(Post, pk=pk)
-        like, created = Like.objects.get_or_create(user=request.user, post=post)
-        if created:
-            Post.objects.filter(pk=post.pk).update(likes_count=F('likes_count') + 1)
-        else:
-            like.delete()
-            Post.objects.filter(pk=post.pk).update(likes_count=F('likes_count') - 1)
-        return redirect('post_detail', pk=pk)
 
 
 class CommentCreateView(LoginRequiredMixin, CreateView):
